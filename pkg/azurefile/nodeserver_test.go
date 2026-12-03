@@ -2630,7 +2630,16 @@ func TestNodePublishVolumeWorkloadIdentityAuthenticationRetry(t *testing.T) {
 			_, err := d.NodePublishVolume(context.Background(), req)
 			assert.NoError(t, err)
 			assert.Equal(t, 3, authCalls())
+			if runtime.GOOS == "darwin" {
+				// SMBMount is a no-op on macOS. Seed the fake mount so the
+				// republish below still exercises an already-mounted volume.
+				assert.Empty(t, fakeMounter.GetLog())
+				assert.NoError(t, fakeMounter.Mount("//testaccount.file.core.windows.net/testshare", req.TargetPath, cifs, nil))
+			}
 			assert.NotEmpty(t, fakeMounter.GetLog())
+			mounted, err := d.ensureMountPoint(req.TargetPath, 0755, false, ephemeral)
+			assert.NoError(t, err)
+			assert.True(t, mounted, "republish must exercise an already-mounted volume")
 			fakeMounter.ResetLog()
 			_, err = d.NodePublishVolume(context.Background(), req)
 			assert.NoError(t, err)
