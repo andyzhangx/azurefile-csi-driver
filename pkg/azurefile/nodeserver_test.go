@@ -1601,7 +1601,7 @@ func TestEnsureMountPointListFallback(t *testing.T) {
 		m := &mountListRecorder{}
 		m.MountPoints = []mount.MountPoint{{Path: target}}
 		d := &Driver{mounter: &mount.SafeFormatAndMount{Interface: m}}
-		mounted, err := d.ensureMountPoint(target, 0755, false, false)
+		mounted, err := d.ensureMountPoint(target, 0755)
 		assert.NoError(t, err)
 		assert.True(t, mounted)
 		assert.Equal(t, wantCalls, m.listCalls)
